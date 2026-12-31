@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  E-Commerce Microservices - Parent POM (project scaffolding, roadmap step 1)
+
+  WHAT: This is the single parent POM that every e-commerce service will
+        inherit from. It does not contain application code itself
+        (packaging = pom); it only centralises build configuration.
+  WHY:  In a microservices system each service is built and deployed
+        independently, but they must all use the SAME Java version,
+        Spring Boot version and plugin versions. If every service picked
+        its own versions, we would get dependency conflicts and
+        "works on my service" bugs. One parent POM = one source of truth.
+  HOW:  Child service POMs will declare this project as their <parent>,
+        so they automatically inherit the properties, dependency
+        management and plugin management defined below. They then only
+        declare the dependencies they actually use, without versions.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+      Inheriting from spring-boot-starter-parent gives us tested,
+      compatible versions for Spring Boot, Jackson, JUnit, Mockito and
+      many other libraries, plus sensible default plugin configuration.
+      Interview point: we never mix random library versions ourselves;
+      Spring Boot's dependency management guarantees they work together.
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.5</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.ecommerce</groupId>
+    <artifactId>ecommerce-microservices-java</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>E-Commerce Microservices</name>
+    <description>Parent POM for the e-commerce microservices platform</description>
+
+    <properties>
+        <!-- Java 21 is an LTS release; records, pattern matching and
+             virtual threads are available to every service. -->
+        <java.version>21</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Spring Cloud 2023.0.x is the release train matched to
+             Spring Boot 3.3.x. Keeping the version in one property
+             means upgrading Spring Cloud is a one-line change. -->
+        <spring-cloud.version>2023.0.3</spring-cloud.version>
+    </properties>
+
+    <!--
+      Planned modules (roadmap). A module is added here only when its
+      folder and POM exist, otherwise the Maven build fails looking for
+      a missing module. Services will be uncommented one by one:
+        api-gateway, auth-service, product-service, inventory-service,
+        cart-service, order-service, payment-service, notification-service
+    -->
+    <modules>
+    </modules>
+
+    <dependencyManagement>
+        <dependencies>
+            <!--
+              Importing the Spring Cloud BOM (Bill of Materials) manages
+              versions for API Gateway, service discovery (Eureka),
+              config server and resilience libraries, so child services
+              declare them without a <version> tag.
+            -->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <!-- Compile every service with the same Java version and
+                     keep parameter names (useful for Spring MVC/JPA). -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <configuration>
+                        <release>${java.version}</release>
+                        <parameters>true</parameters>
+                    </configuration>
+                </plugin>
+                <!-- Surefire runs unit tests during the Maven test phase;
+                     pinning it here keeps test behaviour identical
+                     across all services. -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>
