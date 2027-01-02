@@ -16,7 +16,7 @@ const base = import.meta.env.VITE_API_BASE_URL ?? 'https://ecommerce-product-ser
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${base}${path}`, {
-    headers: { 'Content-Type': 'application/json' }, ...init,
+    headers: { 'Content-Type': 'application/json', ...(localStorage.getItem('token') ? { Authorization: `Bearer ${localStorage.getItem('token')}` } : {}) }, ...init,
   });
   const body = await res.json().catch(() => null);
   if (!res.ok) {
@@ -47,21 +47,29 @@ export const productsApi = {
         (!category || p.category.toLowerCase().includes(category.toLowerCase()))));
   },
   create: (product: CreateProduct) =>
-    request<Product>('/api/products', { method: 'POST', body: JSON.stringify(product) }).catch(() => {
+    request<Product>('/api/products', { method: 'POST', body: JSON.stringify(product) }).catch((e) => { if (e instanceof Error && /Login required|Invalid|already registered/.test(e.message)) throw e;
       const created: Product = { ...product, id: Date.now(), active: true, inStock: product.stockQuantity > 0, createdAt: new Date().toISOString() };
       demoProducts = [created, ...demoProducts]; return created;
     }),
   adjustStock: (id: number, delta: number) =>
     request<Product>(`/api/products/${id}/stock`, {
       method: 'POST', body: JSON.stringify({ delta }),
-    }).catch(() => {
+    }).catch((e) => { if (e instanceof Error && /Login required|Invalid|already registered/.test(e.message)) throw e;
       demoProducts = demoProducts.map(p => p.id === id
         ? { ...p, stockQuantity: Math.max(0, p.stockQuantity + delta), inStock: p.stockQuantity + delta > 0 } : p);
       return demoProducts.find(p => p.id === id)!;
     }),
   deactivate: (id: number) =>
-    request<Product>(`/api/products/${id}/deactivate`, { method: 'POST' }).catch(() => {
+    request<Product>(`/api/products/${id}/deactivate`, { method: 'POST' }).catch((e) => { if (e instanceof Error && /Login required|Invalid|already registered/.test(e.message)) throw e;
       demoProducts = demoProducts.map(p => p.id === id ? { ...p, active: false } : p);
       return demoProducts.find(p => p.id === id)!;
     }),
+};
+
+// WHAT: Login/register client. WHY: Write APIs need JWT. HOW: token+user in
+// localStorage, request() sends Authorization header automatically.
+export interface AuthUser { token: string; name: string; email: string; }
+export const authApi = {
+  login: (email: string, password: string) => request<AuthUser>('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
+  register: (name: string, email: string, password: string) => request<AuthUser>('/api/auth/register', { method: 'POST', body: JSON.stringify({ name, email, password }) }),
 };
