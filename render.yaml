@@ -1,0 +1,14 @@
+# WHAT: Render Blueprint for product-service (free tier, Docker).
+# WHY: One-click deploy from GitHub; health check hits Actuator.
+# HOW: Render dashboard -> New -> Blueprint -> select this repo.
+#      Root directory is repo root (Dockerfile builds common + product-service).
+services:
+  - type: web
+    name: ecommerce-product-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://laxman235.github.io,http://localhost:5173,http://localhost:5174
