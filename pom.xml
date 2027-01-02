@@ -62,6 +62,7 @@
     <modules>
         <!-- common: shared library used by every service (first module). -->
         <module>common</module>
+        <module>product-service</module>
     </modules>
 
     <dependencyManagement>

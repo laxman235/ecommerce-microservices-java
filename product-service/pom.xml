@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  E-Commerce "product-service" module (first runnable service)
+
+  WHAT: REST service for the product catalogue: create, search, stock
+        adjustment and deactivation.
+  WHY:  Products are the foundation every other service references
+        (cart, order, inventory), so it is built first and proves the
+        stack: Spring Boot web + common Money + layered design.
+  HOW:  Inherits versions from the root parent POM; depends on the
+        common module for Money and on spring-boot-starter-web for REST.
+        Storage is in-memory behind a repository interface, ready to
+        swap for Spring Data JPA later.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.ecommerce</groupId>
+        <artifactId>ecommerce-microservices-java</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+    <artifactId>product-service</artifactId>
+    <name>E-Commerce Product Service</name>
+    <description>Product catalogue, categories and stock</description>
+    <dependencies>
+        <!-- Shared Money value object (exact decimal prices). -->
+        <dependency>
+            <groupId>com.ecommerce</groupId>
+            <artifactId>ecommerce-common</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,6 @@
+# WHAT: Runtime config for product-service (own port per microservice).
+spring:
+  application:
+    name: product-service
+server:
+  port: 8082
