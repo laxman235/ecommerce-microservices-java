@@ -1,0 +1,19 @@
+/* WHAT: Simple clean styling, no CSS framework.
+   WHY: Keeps the portfolio UI readable and dependency-light.
+   HOW: Cards, grid and badges; responsive via auto-fit grid. */
+:root{font-family:Inter,system-ui,sans-serif;color:#17202a;background:#f4f6f8}
+*{box-sizing:border-box}body{margin:0}
+.page{max-width:1080px;margin:0 auto;padding:32px 20px 56px}
+header h1{margin:0;font-size:40px}header p{color:#5b6b7a}
+.card{background:#fff;border:1px solid #dfe6ec;border-radius:14px;padding:18px;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
+input,select,textarea{padding:10px 12px;border:1px solid #cbd6df;border-radius:9px;font:inherit}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+button{background:#1457d9;color:#fff;border:0;border-radius:9px;padding:10px 14px;cursor:pointer;font:inherit}
+button:hover{background:#0f46b2}.muted{color:#5b6b7a}.check{display:flex;gap:6px;align-items:center}
+.badge{font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px}
+.open{background:#dcf5e3;color:#116b32}.closed{background:#fde2e2;color:#9b1c1c}
+.chip{display:inline-block;background:#e8efff;color:#1457d9;border-radius:999px;padding:3px 9px;margin:2px;font-size:13px}
+.banner{padding:12px 14px;border-radius:10px}.error{background:#fde2e2;color:#9b1c1c}.ok{background:#dcf5e3;color:#116b32}
+.price{font-size:22px;font-weight:800}
