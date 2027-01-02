@@ -3,4 +3,15 @@ spring:
   application:
     name: product-service
 server:
-  port: 8082
+  port: ${PORT:8082}
+
+# WHAT: Actuator health endpoint for Render health checks.
+# WHY: Render pings /actuator/health to know the service is alive.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
