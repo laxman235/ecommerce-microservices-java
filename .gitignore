@@ -1,0 +1,23 @@
+# Build output: Maven writes compiled classes and jars here.
+# WHY ignore it: it is generated from source, so committing it only
+# creates noise and merge conflicts. Anyone can rebuild it with Maven.
+target/
+*.class
+
+# IDE files: each developer's editor settings are personal, not source.
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# Logs and local environment files.
+# WHY ignore .env: it can contain secrets (DB passwords, payment keys)
+# that must never reach GitHub.
+*.log
+.env
+
+# Operating system junk files.
+.DS_Store
+Thumbs.db

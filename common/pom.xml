@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  E-Commerce "common" module
+
+  WHAT: A small shared library (not a runnable service) holding code that
+        every e-commerce service needs, starting with the Money type.
+  WHY:  Product, cart, order and payment services all handle prices.
+        If each service invented its own price handling, rounding and
+        currency bugs would appear in different places. One shared
+        module = one definition, reused everywhere.
+  HOW:  Services add this module as a Maven dependency. This POM inherits
+        Java/Spring versions from the root parent POM, so no versions are
+        written here.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.ecommerce</groupId>
+        <artifactId>ecommerce-microservices-java</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+        <!-- relativePath points Maven at the root parent POM in this repo. -->
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>ecommerce-common</artifactId>
+    <name>E-Commerce Common</name>
+    <description>Shared code used by all e-commerce services</description>
+
+    <dependencies>
+        <!-- Test-only dependency: JUnit 5 + Mockito for unit tests.
+             Scope "test" means it is not shipped in the production jar. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>
