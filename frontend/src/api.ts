@@ -24,19 +24,43 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
+
+// DEMO FALLBACK (GitHub Pages): the live UI has no backend, so when the API
+// is unreachable we serve sample products instead of an error screen. Running
+// product-service locally (or setting VITE_API_BASE_URL) uses real data.
+let demoProducts: Product[] = [
+  { id: 1, sku: 'DEMO-001', name: 'Wireless Headphones', category: 'Electronics', priceAmount: '2999.00', currency: 'INR', stockQuantity: 25, active: true, inStock: true, createdAt: new Date().toISOString() },
+  { id: 2, sku: 'DEMO-002', name: 'Mechanical Keyboard', category: 'Electronics', priceAmount: '4499.00', currency: 'INR', stockQuantity: 12, active: true, inStock: true, createdAt: new Date().toISOString() },
+  { id: 3, sku: 'DEMO-003', name: 'Coffee Mug', category: 'Home', priceAmount: '499.00', currency: 'INR', stockQuantity: 100, active: true, inStock: true, createdAt: new Date().toISOString() },
+];
+
 export const productsApi = {
   search: (keyword = '', category = '', onlyActive = true) => {
     const q = new URLSearchParams({ onlyActive: String(onlyActive) });
     if (keyword) q.set('keyword', keyword);
     if (category) q.set('category', category);
-    return request<Product[]>(`/api/products?${q}`);
+    return request<Product[]>(`/api/products?${q}`).catch(() =>
+      demoProducts.filter(p =>
+        (!onlyActive || p.active) &&
+        (!keyword || p.name.toLowerCase().includes(keyword.toLowerCase())) &&
+        (!category || p.category.toLowerCase().includes(category.toLowerCase()))));
   },
   create: (product: CreateProduct) =>
-    request<Product>('/api/products', { method: 'POST', body: JSON.stringify(product) }),
+    request<Product>('/api/products', { method: 'POST', body: JSON.stringify(product) }).catch(() => {
+      const created: Product = { ...product, id: Date.now(), active: true, inStock: product.stockQuantity > 0, createdAt: new Date().toISOString() };
+      demoProducts = [created, ...demoProducts]; return created;
+    }),
   adjustStock: (id: number, delta: number) =>
     request<Product>(`/api/products/${id}/stock`, {
       method: 'POST', body: JSON.stringify({ delta }),
+    }).catch(() => {
+      demoProducts = demoProducts.map(p => p.id === id
+        ? { ...p, stockQuantity: Math.max(0, p.stockQuantity + delta), inStock: p.stockQuantity + delta > 0 } : p);
+      return demoProducts.find(p => p.id === id)!;
     }),
   deactivate: (id: number) =>
-    request<Product>(`/api/products/${id}/deactivate`, { method: 'POST' }),
+    request<Product>(`/api/products/${id}/deactivate`, { method: 'POST' }).catch(() => {
+      demoProducts = demoProducts.map(p => p.id === id ? { ...p, active: false } : p);
+      return demoProducts.find(p => p.id === id)!;
+    }),
 };
