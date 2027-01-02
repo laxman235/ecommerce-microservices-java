@@ -60,6 +60,8 @@
         cart-service, order-service, payment-service, notification-service
     -->
     <modules>
+        <!-- common: shared library used by every service (first module). -->
+        <module>common</module>
     </modules>
 
     <dependencyManagement>
