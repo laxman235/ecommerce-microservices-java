@@ -5,6 +5,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({
+  // Relative base so the build works under the GitHub Pages repo sub-path.
+  base: './',
   plugins: [react()],
   server: {
     port: 5174,
